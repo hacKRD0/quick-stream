@@ -1,0 +1,28 @@
+{
+  "name": "youtube-poster",
+  "version": "1.0.0",
+  "description": "Lambda function for posting videos to YouTube",
+  "type": "module",
+  "main": "handler.mjs",
+  "scripts": {
+    "test": "NODE_OPTIONS=--experimental-vm-modules node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "start": "node --experimental-specifier-resolution=node handler.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.500.0",
+    "@aws-sdk/lib-dynamodb": "^3.500.0",
+    "@aws-sdk/client-s3": "^3.500.0",
+    "@aws-sdk/s3-request-presigner": "^3.500.0",
+    "axios": "^1.6.2",
+    "googleapis": "^120.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.5.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

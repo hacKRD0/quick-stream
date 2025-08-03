@@ -1,0 +1,91 @@
+openapi: 3.0.3
+info:
+  title: MultiPost Video Hub API
+  version: '1.0.0'
+servers:
+  - url: https://{apiId}.execute-api.{region}.amazonaws.com/prod
+    variables:
+      apiId:
+        default: your-api-id
+      region:
+        default: us-west-2
+
+paths:
+  /upload:
+    post:
+      summary: Generate upload URL
+      operationId: uploadVideo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+      responses:
+        '200':
+          description: Upload URL and key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+  /schedule:
+    post:
+      summary: Schedule posts
+      operationId: schedulePosts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleRequest'
+      responses:
+        '200':
+          description: Jobs enqueued
+  /account/link:
+    post:
+      summary: Link user API credentials
+      operationId: linkAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountLinkRequest'
+      responses:
+        '200':
+          description: Linked
+
+components:
+  schemas:
+    UploadRequest:
+      type: object
+      required: [userId, fileName]
+      properties:
+        userId:
+          type: string
+        fileName:
+          type: string
+    UploadResponse:
+      type: object
+      properties:
+        uploadUrl: { type: string }
+        videoKey: { type: string }
+    ScheduleRequest:
+      type: object
+      required: [userId, videoKey, platforms]
+      properties:
+        userId: { type: string }
+        videoKey: { type: string }
+        platforms:
+          type: array
+          items: { type: string }
+        caption: { type: string }
+        scheduleTime: { type: string, format: date-time }
+    AccountLinkRequest:
+      type: object
+      required: [userId, platform, encryptedDataKey, encryptedToken]
+      properties:
+        userId: { type: string }
+        platform: { type: string, enum: [facebook,youtube,linkedin,instagram] }
+        encryptedDataKey: { type: string, description: "Base64" }
+        encryptedToken: { type: string, description: "Base64" }

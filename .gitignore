@@ -1,0 +1,72 @@
+# ----------------------------------------
+# Operating Systems
+# ----------------------------------------
+# macOS
+.DS_Store
+# Windows
+Thumbs.db
+
+# ----------------------------------------
+# Node.js / TypeScript
+# ----------------------------------------
+# Dependencies
+node_modules/
+# Build output
+dist/
+build/
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+# TS build info
+*.tsbuildinfo
+# Environment variables
+.env
+.env.*.local
+
+# ----------------------------------------
+# Terraform
+# ----------------------------------------
+# Local state and .terraform directories
+**/.terraform/
+# State files
+*.tfstate
+*.tfstate.backup
+# Variable definitions
+*.tfvars
+*.tfvars.json
+# Crash logs & override files
+crash.log
+override.tf
+override.tf.json
+# CLI config
+.terraformrc
+terraform.rc
+
+# ----------------------------------------
+# IDE / Editors
+# ----------------------------------------
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ----------------------------------------
+# Miscellaneous
+# ----------------------------------------
+# AWS SAM artifacts
+*.sam/
+# Coverage reports
+coverage/
+# Misc logs
+*.out
+*.err
+
+LAMBDA_TEMPLATE
+e2e.md
+TASKS_TO_RUN.md
+project_scaffold.md
+update.md

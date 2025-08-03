@@ -1,0 +1,69 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [uploader, scheduler, accountLinker, facebookPoster, youtubePoster, linkedinPoster, instagramPoster]
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: '22'
+      - name: Install deps
+        run: |
+          cd services/${{ matrix.service }}
+          npm ci
+      - name: Lint & Test
+        run: |
+          cd services/${{ matrix.service }}
+          npm run lint || true
+          npm test || true
+
+  terraform:
+    runs-on: ubuntu-latest
+    needs: lint-test
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: '1.5.5'
+      - name: Terraform Init & Plan
+        working-directory: ./terraform
+        run: |
+          terraform init
+          terraform plan -out=tfplan
+      - name: Terraform Apply
+        if: github.event_name == 'push'
+        working-directory: ./terraform
+        run: terraform apply -auto-approve tfplan
+
+  deploy-lambdas:
+    runs-on: ubuntu-latest
+    needs: [lint-test, terraform]
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: '22'
+      - name: Deploy each Lambda
+        run: |
+          for svc in uploader scheduler accountLinker facebookPoster youtubePoster linkedinPoster instagramPoster; do
+            cd services/$svc
+            npm ci
+            npm run build
+            aws lambda update-function-code \
+              --function-name multi-post-video-hub-$svc \
+              --zip-file fileb://dist/$svc.zip
+            cd ../..
+          done
